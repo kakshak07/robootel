@@ -18,6 +18,11 @@ target_include_directories(robootel INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/inclu
 target_compile_features(robootel INTERFACE cxx_std_17)
 target_link_libraries(robootel INTERFACE nlohmann_json::nlohmann_json)
 
+option(ROBOOTEL_BUILD_TESTING "Build RoboOTel's Python/C++ conformance tests" ${PROJECT_IS_TOP_LEVEL})
+if(NOT ROBOOTEL_BUILD_TESTING)
+  return()
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)

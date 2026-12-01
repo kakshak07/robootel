@@ -22,11 +22,27 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
       - run: python verify_examples.py
       - run: python -m robotics_replay
-      - run: robootel registry
+      - name: Build distributions
+        run: |
+          python -m pip install build
+          python -m build --outdir "$RUNNER_TEMP/robootel-dist"
+      - name: Install and run distribution smoke tests away from the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          for artifact in robootel-dist/*.whl robootel-dist/*.tar.gz; do
+            smoke_dir=$(mktemp -d "$RUNNER_TEMP/robootel-smoke.XXXXXX")
+            python -m venv "$smoke_dir"
+            "$smoke_dir/bin/python" -m pip install "$artifact"
+            "$smoke_dir/bin/robootel" --version
+            "$smoke_dir/bin/robootel" registry
+            "$smoke_dir/bin/robootel" demo
+            "$smoke_dir/bin/robootel" demo --format json
+            "$smoke_dir/bin/robootel" normalize "$GITHUB_WORKSPACE/examples/source/ros2.json" > fixture.otlp.json
+            "$smoke_dir/bin/robootel" report --timeline fixture.otlp.json
+          done
 
   cpp:
     runs-on: ubuntu-24.04
@@ -38,3 +54,10 @@ jobs:
       - run: cmake -S cpp -B cpp/build
       - run: cmake --build cpp/build
       - run: ctest --test-dir cpp/build --output-on-failure
+      - name: Build as a downstream consumer without Python discovery
+        run: |
+          cmake -S tests/cpp_consumer -B "$RUNNER_TEMP/robootel-consumer" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON="$PWD/cpp/build/_deps/nlohmann_json-src"
+          cmake --build "$RUNNER_TEMP/robootel-consumer"
+          ctest --test-dir "$RUNNER_TEMP/robootel-consumer" --output-on-failure

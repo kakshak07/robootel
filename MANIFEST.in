@@ -2,8 +2,8 @@ include LICENSE README.md INTEGRATION.md CONTRIBUTING.md REPLAY.md
 include SPEC.md DESIGN.md ADAPTERS.md OPERATIONS.md RESEARCH.md
 exclude LANDSCAPE.md MARKET_STUDY.md ROADMAP.md USE_CASES.md
 include verify_examples.py
-recursive-include examples *.json *.yaml
+recursive-include examples *.json *.yaml *.md
 recursive-include robotics_replay *.py
-recursive-include tests *.py
+recursive-include tests *.py CMakeLists.txt
 recursive-include cpp *.hpp *.cpp CMakeLists.txt
 prune cpp/build

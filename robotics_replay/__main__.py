@@ -20,10 +20,12 @@ FIXTURES = Path(__file__).resolve().parent.parent / "examples" / "source"
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
-def load_stages(paths, base_ns):
+def load_stages(paths, base_ns=None, *, demo_base_ns=None):
     initial, delayed = [], []
     for path in paths:
         capture = json.loads(path.read_text(encoding="utf-8"))
+        if demo_base_ns is not None:
+            capture["base_time_ns"] = str(demo_base_ns)
         original = capture["records"]
         initial.extend(normalize({**capture, "records": [
             entry for entry in original if not entry.get("delayed", False)
@@ -85,15 +87,16 @@ def verify_backend(backend, replay_id, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path, nargs="*", help="source capture files as used in examples/source")
+    parser.add_argument("--base-ns", type=int, help="explicit Unix nanosecond anchor for legacy captures")
     parser.add_argument("--collector", help="OTLP HTTP base URL, e.g. http://127.0.0.1:4318")
     parser.add_argument("--backend", help="VictoriaLogs base URL, e.g. http://127.0.0.1:9428")
     args = parser.parse_args()
     if bool(args.collector) != bool(args.backend):
         parser.error("--collector and --backend must be supplied together")
 
-    initial, delayed = load_stages(
-        args.captures or sorted(FIXTURES.glob("*.json")), time.time_ns() - 120_000_000_000
-    )
+    paths = args.captures or sorted(FIXTURES.glob("*.json"))
+    demo_base_ns = time.time_ns() - 120_000_000_000 if args.collector and not args.captures else None
+    initial, delayed = load_stages(paths, args.base_ns, demo_base_ns=demo_base_ns)
     before = incident_report(initial)
     after = incident_report(initial + delayed)
     if args.collector:

@@ -9,6 +9,7 @@
     "robot.producer.id": "string",
     "robot.event.id": "string"
   },
+  "common_optional": {"robot.replay.id": "string"},
   "outcomes": ["succeeded", "failed", "canceled", "timed_out", "unknown"],
   "events": {
     "robot.mission.started": {

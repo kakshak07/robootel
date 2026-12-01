@@ -20,6 +20,14 @@ Use Unix nanoseconds for occurrence and optional observation time. Observation t
 
 ## Map an existing stack
 
+### Capture envelope and clocks
+
+A capture has `capture_version: 1`, a `source` of `ros2` or `vda5050`, a fleet ID in `fleet`, and a `records` array. Each record has a stable ID, a robot identity, a source-specific kind and payload, and the execution or goal identity expected by that adapter. Supply absolute Unix nanoseconds as decimal strings in `source_ns` and `observed_ns`, or use integer `source_ms` and `observed_ms` offsets with an explicit `base_time_ns` in the envelope. Use one representation per timestamp. For older offset-only envelopes, pass the original anchor with `robootel normalize --base-ns`.
+
+For VDA 5050, record the exact `protocol_version`, currently `2.1.0` or `3.0.0` for the fixture mapping. A versioned `mqtt.state` record includes matching `payload.version`. When supplied, its MQTT `topic` must identify a state stream with a matching protocol major. The adapter validates routing and the fields it consumes. Full native schema and live controller conformance are separate checks.
+
+Use `robootel report --timeline` to include an ordered view of producer, event identity, occurrence and observation times, available reason and duration, and trace IDs. The order uses occurrence time with a stable tie-breaker. Observation time can expose late delivery. It does not establish source clock synchronization or causality.
+
 ### ROS 2 and Nav2
 
 Choose the authority that owns the complete unit of work. If a Nav2 action is only a step, keep its goal UUID as supporting evidence and use the fleet execution ID for mission joins. Record the active and terminal times at the authority. Preserve ROS result status independently from the optional Nav2 error code. A cancel request or acknowledgement is supporting evidence until the authority confirms the final result.

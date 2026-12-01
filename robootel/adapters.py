@@ -1,10 +1,15 @@
 """Versioned capture-envelope adapters for ROS 2 and VDA 5050."""
 
+from typing import Optional
+
 from .model import (
     CAUSE_ID, CAUSE_PRODUCER, COMPLETED, Event, EXECUTION, EVENT_ID,
     FAILURES, FAULT_OBSERVED, OBSERVED, OUTCOME, OUTCOMES,
     PRODUCER, RAISED, STARTED, require,
 )
+
+CAPTURE_VERSION = 1
+VDA_PROTOCOLS = {"2.1.0", "3.0.0"}
 
 
 def text(fields, key):
@@ -13,15 +18,35 @@ def text(fields, key):
     return value
 
 
+def unix_ns(value, field):
+    if type(value) is str:
+        require(value.isascii() and value.isdecimal() and len(value) <= 20, f"Invalid {field}")
+        value = int(value)
+    require(type(value) is int and 0 < value < 2**64, f"Invalid {field}")
+    return value
+
+
+def record_time(entry, prefix, base_ns):
+    absolute = entry.get(f"{prefix}_ns")
+    offset = entry.get(f"{prefix}_ms")
+    require(absolute is None or offset is None, f"Specify only one of {prefix}_ns and {prefix}_ms")
+    if absolute is not None:
+        return unix_ns(absolute, f"{prefix}_ns")
+    if offset is None:
+        return None
+    require(type(offset) is int, f"Expected a valid millisecond offset for {prefix}_ms")
+    require(base_ns is not None, f"{prefix}_ms needs base_time_ns in the capture or --base-ns")
+    return unix_ns(base_ns + offset * 1_000_000, f"{prefix}_ms relative timestamp")
+
+
 def make_event(name, entry, base_ns, fleet, robot, execution, producer, fields=None,
                *, observation=False, event_id=None):
-    occurred = entry.get("source_ms")
-    observed = entry.get("observed_ms", occurred)
-    offset = observed if observation else occurred
-    for value in (offset, observed):
-        require(type(value) is int and 0 <= base_ns + value * 1_000_000 < 2**64,
-                "Expected a valid millisecond offset for the event clock")
-    require(base_ns + offset * 1_000_000 > 0, "Event time must be after the Unix epoch")
+    occurred = record_time(entry, "source", base_ns)
+    observed = record_time(entry, "observed", base_ns)
+    if "observed_ns" not in entry and "observed_ms" not in entry:
+        observed = occurred
+    timestamp = observed if observation else occurred
+    require(timestamp is not None, "Missing observation time" if observation else "Missing source time")
     attrs = {
         "robot.fleet.id": fleet,
         "robot.id": robot,
@@ -30,7 +55,7 @@ def make_event(name, entry, base_ns, fleet, robot, execution, producer, fields=N
         EVENT_ID: event_id or text(entry, "id"),
         **(fields or {}),
     }
-    return Event(name, base_ns + offset * 1_000_000, base_ns + observed * 1_000_000, attrs)
+    return Event(name, timestamp, observed, attrs)
 
 
 def completion_fields(outcome, entry):
@@ -58,7 +83,7 @@ def _ros2(entry, base_ns, fleet):
         statuses = {4: "succeeded", 5: "canceled", 6: "failed"}
         status = payload["status"]
         require(type(status) is int and status in statuses, f"Unsupported ROS result status {status!r}")
-        if entry.get("source_ms") is None:
+        if entry.get("source_ms") is None and entry.get("source_ns") is None:
             yield make_event(OBSERVED, *common, "ros2.action", {
                 "ros.action.goal_id": goal, "robot.evidence.reason": "terminal_time_unavailable",
                 "ros.action.result_status": str(status),
@@ -107,7 +132,10 @@ def _vda5050(entry, base_ns, fleet):
             "robot.evidence.reason": "state_snapshot",
             "vda.order.id": text(payload, "orderId"),
         }, observation=True)
-        for index, error in enumerate(payload.get("errors", [])):
+        errors = payload.get("errors", [])
+        require(isinstance(errors, list), "mqtt.state errors must be an array")
+        for index, error in enumerate(errors):
+            require(isinstance(error, dict), f"mqtt.state errors[{index}] must be an object")
             yield make_event(FAULT_OBSERVED, *common, "vda.mqtt", {
                 "robot.fault.code": text(error, "errorType"),
                 "robot.evidence.reason": "state_snapshot",
@@ -116,10 +144,58 @@ def _vda5050(entry, base_ns, fleet):
         raise ValueError(f"Unsupported VDA replay record {kind!r}")
 
 
-def normalize_capture(capture: dict, base_ns: int) -> list[Event]:
-    """Map a replay/capture envelope using the ROS 2 or VDA 5050 adapter."""
+def check_vda_state(entry, protocol_version, versioned):
+    payload = entry["payload"]
+    if versioned or "version" in payload:
+        version = text(payload, "version")
+        require(version in VDA_PROTOCOLS, f"Unsupported VDA 5050 payload version {version!r}")
+        require(protocol_version is None or version == protocol_version,
+                f"VDA 5050 payload version {version!r} differs from protocol_version {protocol_version!r}")
+    else:
+        version = protocol_version
+    if "topic" in entry:
+        topic = text(entry, "topic")
+        parts = topic.split("/")
+        require(len(parts) == 5 and all(parts) and parts[-1] == "state",
+                "Expected a VDA 5050 state topic with five segments")
+        require(version is not None and parts[1] == f"v{version.split('.')[0]}",
+                f"VDA 5050 topic {topic!r} disagrees with the protocol major version")
+
+
+def normalize_capture(capture: dict, base_ns: Optional[int] = None) -> list[Event]:
+    """Map a capture using recorded absolute timestamps or a deterministic offset anchor."""
+    require(isinstance(capture, dict), "Capture must be an object")
+    versioned = "capture_version" in capture
+    if versioned:
+        version = capture["capture_version"]
+        require(type(version) is int and version == CAPTURE_VERSION,
+                f"Unsupported capture_version {version!r}; expected {CAPTURE_VERSION}")
+    if base_ns is not None:
+        base_ns = unix_ns(base_ns, "base_ns")
+    if "base_time_ns" in capture:
+        declared_base = unix_ns(capture["base_time_ns"], "base_time_ns")
+        require(base_ns is None or base_ns == declared_base, "--base-ns disagrees with capture base_time_ns")
+        base_ns = declared_base
     adapters = {"ros2": _ros2, "vda5050": _vda5050}
     source = text(capture, "source")
     require(source in adapters, f"Unsupported source {source!r}")
     fleet = text(capture, "fleet")
-    return [event for entry in capture["records"] for event in adapters[source](entry, base_ns, fleet)]
+    protocol = None
+    if source == "vda5050" and (versioned or "protocol_version" in capture):
+        protocol = text(capture, "protocol_version")
+        require(protocol in VDA_PROTOCOLS, f"Unsupported VDA 5050 protocol_version {protocol!r}; "
+                "expected 2.1.0 or 3.0.0")
+    records = capture.get("records")
+    require(isinstance(records, list), "Capture records must be an array")
+    events = []
+    for index, entry in enumerate(records, 1):
+        try:
+            require(isinstance(entry, dict), "Expected a record object")
+            kind = text(entry, "kind")
+            require(isinstance(entry.get("payload"), dict), "Record payload must be an object")
+            if source == "vda5050" and kind == "mqtt.state":
+                check_vda_state(entry, protocol, versioned)
+            events.extend(adapters[source](entry, base_ns, fleet))
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"Record {index}: {error}") from error
+    return events

@@ -17,6 +17,7 @@ RAISED = "robot.fault.raised"
 FAULT_OBSERVED = "robot.fault.observed"
 PRODUCER = "robot.producer.id"
 EVENT_ID = "robot.event.id"
+REPLAY_ID = "robot.replay.id"
 EXECUTION = "robot.mission.execution.id"
 OUTCOME = "robot.mission.outcome"
 DURATION = "robot.mission.duration"
@@ -137,7 +138,7 @@ class Event:
         fields = dict(self.attributes)
         spec = _REGISTRY["events"][self.name]
         required = {**_REGISTRY["common_required"], **spec["required"]}
-        optional = spec["optional"]
+        optional = {**_REGISTRY["common_optional"], **spec["optional"]}
         for key in required:
             require(key in fields, f"Missing {key}")
         for key, value in fields.items():

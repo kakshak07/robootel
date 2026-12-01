@@ -21,13 +21,16 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 robootel --version
+robootel demo
 ```
 
-Normalize the included ROS 2 and VDA 5050 fixtures and query their shared events. The explicit Unix-nanosecond anchor makes this local example repeatable.
+The demo prints a timeout whose primary fault changes from pending to confirmed after the fault arrives. It runs from an installed package and needs no Collector. For a structured report, run `robootel demo --format json`.
+
+From the checkout, normalize the included ROS 2 and VDA 5050 fixtures and query their shared events. Each capture records its own time anchor, so repeated normalization is deterministic.
 
 ```sh
-robootel normalize --base-ns 1800000000000000000 examples/source/ros2.json examples/source/vda5050.json > /tmp/robootel-demo.otlp.json
-robootel report /tmp/robootel-demo.otlp.json
+robootel normalize examples/source/ros2.json examples/source/vda5050.json > /tmp/robootel-demo.otlp.json
+robootel report --timeline /tmp/robootel-demo.otlp.json
 robootel registry
 ```
 
@@ -78,6 +81,13 @@ robootel report /tmp/robootel-native.otlp.json
 ```
 
 Embed the `robootel::robootel` CMake target into an existing C++ project. The [native example](cpp/examples/mission.cpp) shows the API. The sample uses fixed timestamps for conformance. In an integration, supply event times from your source and send the encoded payload through your application’s transport outside time-sensitive callbacks.
+
+```cmake
+add_subdirectory(path/to/robootel/cpp robootel)
+target_link_libraries(my_robot_app PRIVATE robootel::robootel)
+```
+
+Embedded builds default to the C++ library target and its nlohmann/json dependency. Set `ROBOOTEL_BUILD_TESTING=ON` to opt into RoboOTel's cross-language tests. The project requires Python for those tests.
 
 ## Project guide
 

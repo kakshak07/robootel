@@ -14,6 +14,8 @@ python3 verify_examples.py
 
 The report has two stages. It first shows one success, one failure, one timeout, one open execution with insufficient terminal timing evidence, and one execution observed only through a state snapshot. The timeout starts with a pending primary fault. The delayed record resolves the reference to `drive/drive_timeout` and leaves mission counts unchanged. A ROS cancel request followed by a successful result counts as success. The standalone verifier checks the earlier v0.1 OTLP examples.
 
+For a smaller packaged example, run `robootel demo` after installation. To inspect the versioned capture replay as a single report, follow the [example commands](examples/README.md).
+
 ## Run through a Collector and backend
 
 Use [OpenTelemetry Collector Core v0.166.0](https://github.com/open-telemetry/opentelemetry-collector-releases/releases/tag/v0.166.0) and [VictoriaLogs v1.38.0](https://github.com/VictoriaMetrics/VictoriaLogs/releases/tag/v1.38.0) or compatible releases. The validated setup used their macOS ARM64 release binaries. In one terminal, start VictoriaLogs. In another, start the Collector using the project config.
@@ -32,7 +34,9 @@ Run the replay in a third terminal.
 python3 -m robotics_replay --collector http://127.0.0.1:4318 --backend http://127.0.0.1:9428
 ```
 
-The client sends OTLP JSON to the Collector. The Collector forwards logs to VictoriaLogs over OTLP. The client retrieves results through the VictoriaLogs query API, isolating records with a new replay ID on every run. It checks that the same incident query produces the same report for both local and backend records before and after delayed delivery. The demo config uses local loopback. Any optional capture files passed to the command are exported to the configured endpoint.
+The client sends OTLP JSON to the Collector. The Collector forwards logs to VictoriaLogs over OTLP. The client retrieves results through the VictoriaLogs query API, isolating records with a new replay ID on every run. It checks that the same incident query produces the same report for both local and backend records before and after delayed delivery. The demo config uses local loopback.
+
+When no capture paths are supplied, backend replay moves the built-in synthetic offsets to a recent anchor so they fall in the backend's ingestion window. For explicit capture paths, replay preserves recorded timestamps and uses `--base-ns` only to supply a known missing anchor. Those records are exported to the configured endpoint and must fit its retention and timestamp policies.
 
 ## Evidence boundaries
 

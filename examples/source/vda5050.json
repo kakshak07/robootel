@@ -1,5 +1,8 @@
 {
+  "capture_version": 1,
+  "base_time_ns": "1800000000000000000",
   "source": "vda5050",
+  "protocol_version": "3.0.0",
   "fleet": "warehouse-pilot",
   "records": [
     {
@@ -15,8 +18,9 @@
     {
       "kind": "mqtt.state", "id": "state-432-10", "robot": "amr-01",
       "execution_id": "order-432/run-1", "observed_ms": 20000,
+      "topic": "vda5050/v3/demo/amr-01/state",
       "payload": {
-        "orderId": "order-432", "orderUpdateId": 0, "headerId": 10, "driving": false,
+        "version": "3.0.0", "orderId": "order-432", "orderUpdateId": 0, "headerId": 10, "driving": false,
         "actionStates": [{"actionId": "lift", "actionStatus": "FAILED"}],
         "errors": [{"errorType": "tool_offline"}]
       }

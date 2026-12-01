@@ -1,4 +1,6 @@
 {
+  "capture_version": 1,
+  "base_time_ns": "1800000000000000000",
   "source": "ros2",
   "fleet": "ros-pilot",
   "records": [
