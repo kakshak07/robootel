@@ -19,7 +19,13 @@ jobs:
       - name: Capture ROS Jazzy NavigateToPose actions
         run: |
           mkdir -p "$RUNNER_TEMP/robootel-captures"
-          docker run --rm +            --mount "type=bind,src=$PWD,dst=/src,readonly" +            --mount "type=bind,src=$RUNNER_TEMP/robootel-captures,dst=/captures" +            --workdir /src +            ros:jazzy-ros-base-noble@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6 +            bash -ec '
+          docker_args=(
+            --rm
+            --mount "type=bind,src=$PWD,dst=/src,readonly"
+            --mount "type=bind,src=$RUNNER_TEMP/robootel-captures,dst=/captures"
+            --workdir /src
+          )
+          docker run "${docker_args[@]}" ros:jazzy-ros-base-noble@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6 bash -ec '
               apt-get -qq update
               apt-get -qq install -y --no-install-recommends ros-jazzy-nav2-msgs
               source /opt/ros/jazzy/setup.bash
