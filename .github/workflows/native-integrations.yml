@@ -1,0 +1,51 @@
+name: Native integrations
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Capture ROS Jazzy NavigateToPose actions
+        run: |
+          mkdir -p "$RUNNER_TEMP/robootel-captures"
+          docker run --rm +            --mount "type=bind,src=$PWD,dst=/src,readonly" +            --mount "type=bind,src=$RUNNER_TEMP/robootel-captures,dst=/captures" +            --workdir /src +            ros:jazzy-ros-base-noble@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6 +            bash -ec '
+              apt-get -qq update
+              apt-get -qq install -y --no-install-recommends ros-jazzy-nav2-msgs
+              source /opt/ros/jazzy/setup.bash
+              dpkg-query -W ros-jazzy-rclpy ros-jazzy-nav2-msgs > /captures/ros-packages.txt
+              python3 -B -m tests.integration.ros2_jazzy /captures/ros2-jazzy.json
+            '
+      - name: Capture VDA 5050 state over Mosquitto
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends mosquitto
+          python -m pip install '.[mqtt]'
+          dpkg-query -W mosquitto > "$RUNNER_TEMP/robootel-captures/mqtt-packages.txt"
+          python -c 'from importlib.metadata import version; print("paho-mqtt", version("paho-mqtt"))' >> "$RUNNER_TEMP/robootel-captures/mqtt-packages.txt"
+          python -B -m tests.integration.vda_mqtt "$RUNNER_TEMP/robootel-captures"
+      - name: Verify one query across both transports
+        working-directory: ${{ runner.temp }}/robootel-captures
+        run: |
+          robootel normalize ros2-jazzy.json vda-mqtt.json vda-test-authority.json > combined.otlp.json
+          robootel report --timeline combined.otlp.json > incident-report.json
+          jq -e '
+            .counts == {"failed": 1, "succeeded": 1, "timed_out": 1}
+            and ([.missions[] | select(.fleet == "native-vda").primary_fault.code] == ["drive_timeout"])
+          ' incident-report.json
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: native-integration-test-captures
+          path: ${{ runner.temp }}/robootel-captures
+          retention-days: 14
+          if-no-files-found: error

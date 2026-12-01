@@ -19,6 +19,10 @@ classifiers = [
 
 [project.scripts]
 robootel = "robootel.cli:main"
+robootel-vda-capture = "robootel.mqtt_capture:main"
+
+[project.optional-dependencies]
+mqtt = ["paho-mqtt>=2.1,<3"]
 
 [tool.setuptools.dynamic]
 version = {attr = "robootel.__version__"}

@@ -34,11 +34,15 @@ Choose the authority that owns the complete unit of work. If a Nav2 action is on
 
 The capture-envelope examples use `goal.executing`, `goal.result`, `goal.cancel_requested`, and `diagnostic`. Supply observer time for a diagnostic or cached status and source time for known transitions. The library treats a cached terminal result without a source terminal time as an observation. See the [ROS fixture](examples/source/ros2.json) and [ROS 2 adapter analysis](ADAPTERS.md#ros-2-and-nav2).
 
+Use the [native capture guide](NATIVE_CAPTURE.md) to run the Jazzy integration test and embed the authoritative action hook.
+
 ### VDA 5050
 
 Supply a stable execution ID from the fleet controller, separate from order updates. Use an authorized controller hook to emit start and terminal facts. Treat passive MQTT `state` records and their errors as snapshots. For example, a child action marked `FAILED` does not establish the controller's terminal outcome. Supply a producer-qualified fault reference only if the authority identified it.
 
 The capture-envelope examples use `controller.started`, `controller.resolved`, `controller.fault`, and `mqtt.state`. The first three are integration hook records, while the last wraps selected native fields. See the [VDA fixture](examples/source/vda5050.json) and [source mapping](ADAPTERS.md#vda-5050-fleets-without-ros).
+
+The [native capture guide](NATIVE_CAPTURE.md#capture-vda-5050-state-over-mqtt) covers the MQTT subscriber, its exact-topic and order inventory, and the distinct controller authority path.
 
 ### Build an adapter for another source
 

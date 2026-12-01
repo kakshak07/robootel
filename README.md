@@ -93,6 +93,7 @@ Embedded builds default to the C++ library target and its nlohmann/json dependen
 
 - [Integration guide](INTEGRATION.md) covers the event contract, source timestamps, ROS 2, VDA 5050, and the Collector.
 - [Replay guide](REPLAY.md) covers the example, comparison query, and backend setup.
+- [Native capture guide](NATIVE_CAPTURE.md) covers the ROS 2 Jazzy action hook, VDA 5050 MQTT subscriber, and capture tests.
 - [Design](DESIGN.md) and [adapter research](ADAPTERS.md) show where broader profiles fit.
 - [Contributing](CONTRIBUTING.md) documents tests, fixture requirements, and how to propose a convention.
 - [MIT license](LICENSE).
