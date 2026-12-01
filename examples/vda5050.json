@@ -1,0 +1,91 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "vda-fleet-controller" } }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {
+            "name": "robot-telemetry-example",
+            "version": "0.1.0"
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1770000090000000000",
+              "observedTimeUnixNano": "1770000090000000000",
+              "eventName": "robot.mission.completed",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "vda-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "order-431/run-1" } },
+                { "key": "robot.event.id", "value": { "stringValue": "completed-01" } },
+                { "key": "robot.mission.outcome", "value": { "stringValue": "timed_out" } },
+                { "key": "robot.mission.duration", "value": { "doubleValue": 60 } },
+                { "key": "robot.mission.cause_event.id", "value": { "stringValue": "fault-01" } }
+              ]
+            },
+            {
+              "timeUnixNano": "1770000120000000000",
+              "observedTimeUnixNano": "1770000120000000000",
+              "eventName": "robot.mission.completed",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "vda-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "order-432/run-1" } },
+                { "key": "robot.event.id", "value": { "stringValue": "completed-02" } },
+                { "key": "robot.mission.outcome", "value": { "stringValue": "succeeded" } },
+                { "key": "robot.mission.duration", "value": { "doubleValue": 20 } }
+              ]
+            },
+            {
+              "timeUnixNano": "1770000140000000000",
+              "observedTimeUnixNano": "1770000140000000000",
+              "eventName": "robot.mission.completed",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "vda-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "order-433/run-1" } },
+                { "key": "robot.event.id", "value": { "stringValue": "completed-03" } },
+                { "key": "robot.mission.outcome", "value": { "stringValue": "canceled" } },
+                { "key": "robot.mission.duration", "value": { "doubleValue": 5 } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "vda-status-adapter" } }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {
+            "name": "robot-telemetry-example",
+            "version": "0.1.0"
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1770000088000000000",
+              "observedTimeUnixNano": "1770000180000000000",
+              "eventName": "robot.fault.raised",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "vda-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "order-431/run-1" } },
+                { "key": "robot.event.id", "value": { "stringValue": "fault-01" } },
+                { "key": "robot.component.name", "value": { "stringValue": "drive" } },
+                { "key": "robot.fault.code", "value": { "stringValue": "drive_timeout" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

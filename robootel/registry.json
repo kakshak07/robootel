@@ -1,0 +1,44 @@
+{
+  "version": "0.1.0",
+  "stability": "experimental",
+  "profile": "mission-and-fault-evidence",
+  "common_required": {
+    "robot.fleet.id": "string",
+    "robot.id": "string",
+    "robot.mission.execution.id": "string",
+    "robot.producer.id": "string",
+    "robot.event.id": "string"
+  },
+  "outcomes": ["succeeded", "failed", "canceled", "timed_out", "unknown"],
+  "events": {
+    "robot.mission.started": {
+      "description": "The authority records the transition into active execution.",
+      "required": {},
+      "optional": {}
+    },
+    "robot.mission.completed": {
+      "description": "The authority records a terminal resolution.",
+      "required": {"robot.mission.outcome": "string"},
+      "optional": {
+        "robot.mission.duration": "nonnegative_seconds",
+        "robot.mission.cause_producer.id": "string",
+        "robot.mission.cause_event.id": "string"
+      }
+    },
+    "robot.mission.observed": {
+      "description": "An observer describes work without asserting a terminal resolution.",
+      "required": {"robot.evidence.reason": "string"},
+      "optional": {}
+    },
+    "robot.fault.raised": {
+      "description": "A source confirms a fault occurrence associated with the execution.",
+      "required": {"robot.component.name": "string", "robot.fault.code": "string"},
+      "optional": {"robot.fault.catalog": "string"}
+    },
+    "robot.fault.observed": {
+      "description": "A source observes fault evidence without confirming its activation time.",
+      "required": {"robot.fault.code": "string", "robot.evidence.reason": "string"},
+      "optional": {"robot.component.name": "string", "robot.fault.catalog": "string"}
+    }
+  }
+}

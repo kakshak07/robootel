@@ -1,0 +1,30 @@
+{
+  "source": "vda5050",
+  "fleet": "warehouse-pilot",
+  "records": [
+    {
+      "kind": "controller.started", "id": "order-431-start", "robot": "amr-01",
+      "execution_id": "order-431/run-1", "source_ms": 12000, "payload": {}
+    },
+    {
+      "kind": "controller.resolved", "id": "order-431-close", "robot": "amr-01",
+      "execution_id": "order-431/run-1", "source_ms": 19000,
+      "primary_fault": {"producer": "vda.fault", "id": "drive-timeout"},
+      "payload": {"outcome": "timed_out"}
+    },
+    {
+      "kind": "mqtt.state", "id": "state-432-10", "robot": "amr-01",
+      "execution_id": "order-432/run-1", "observed_ms": 20000,
+      "payload": {
+        "orderId": "order-432", "orderUpdateId": 0, "headerId": 10, "driving": false,
+        "actionStates": [{"actionId": "lift", "actionStatus": "FAILED"}],
+        "errors": [{"errorType": "tool_offline"}]
+      }
+    },
+    {
+      "kind": "controller.fault", "id": "drive-timeout", "robot": "amr-01",
+      "execution_id": "order-431/run-1", "source_ms": 18800, "observed_ms": 30000,
+      "delayed": true, "payload": {"errorType": "drive_timeout", "component": "drive"}
+    }
+  ]
+}

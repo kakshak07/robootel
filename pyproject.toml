@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robootel"
+dynamic = ["version"]
+description = "Vendor-neutral robotics events and OpenTelemetry replay tooling"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["robotics", "opentelemetry", "ros2", "vda5050", "observability"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Monitoring",
+]
+
+[project.scripts]
+robootel = "robootel.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "robootel.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["robootel", "robootel.*"]
+
+[tool.setuptools.package-data]
+robootel = ["registry.json", "py.typed"]

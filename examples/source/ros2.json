@@ -1,0 +1,47 @@
+{
+  "source": "ros2",
+  "fleet": "ros-pilot",
+  "records": [
+    {
+      "kind": "goal.executing", "id": "goal-01-start", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa01", "source_ms": 1000, "payload": {}
+    },
+    {
+      "kind": "diagnostic", "id": "navigation-warning", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa01", "observed_ms": 4200,
+      "native_code": "path_blocked", "payload": {"level": 2, "name": "navigation"}
+    },
+    {
+      "kind": "goal.result", "id": "goal-01-close", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa01", "source_ms": 4500,
+      "payload": {"status": 6, "result": {"error_code": 0}}
+    },
+    {
+      "kind": "goal.result", "id": "goal-01-close", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa01", "source_ms": 4500, "observed_ms": 5500,
+      "payload": {"status": 6, "result": {"error_code": 0}}
+    },
+    {
+      "kind": "goal.executing", "id": "goal-02-start", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa02", "source_ms": 7000, "payload": {}
+    },
+    {
+      "kind": "goal.cancel_requested", "id": "goal-02-cancel", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa02", "source_ms": 7900, "payload": {}
+    },
+    {
+      "kind": "goal.result", "id": "goal-02-close", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa02", "source_ms": 8000,
+      "payload": {"status": 4, "result": {"error_code": 0}}
+    },
+    {
+      "kind": "goal.executing", "id": "goal-03-start", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa03", "source_ms": 9000, "payload": {}
+    },
+    {
+      "kind": "goal.result", "id": "goal-03-cached", "robot": "amr-01",
+      "goal_uuid": "0e715f0a-b445-41b6-8af5-98e86c96aa03", "observed_ms": 10000,
+      "payload": {"status": 4, "result": {"error_code": 0}}
+    }
+  ]
+}

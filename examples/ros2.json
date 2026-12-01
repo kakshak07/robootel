@@ -1,0 +1,110 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "ros2-mission-adapter" } }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {
+            "name": "robot-telemetry-example",
+            "version": "0.1.0"
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1770000030000000000",
+              "observedTimeUnixNano": "1770000030000000000",
+              "eventName": "robot.mission.completed",
+              "traceId": "a1b2c3d4e5f60708123456789abcdef0",
+              "spanId": "23456789abcdef01",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "ros2-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "a4ed1219-458a-4842-85aa-e94920543001" } },
+                { "key": "robot.event.id", "value": { "stringValue": "completed-01" } },
+                { "key": "robot.mission.outcome", "value": { "stringValue": "failed" } },
+                { "key": "robot.mission.duration", "value": { "doubleValue": 24.5 } },
+                { "key": "robot.mission.cause_event.id", "value": { "stringValue": "fault-01" } }
+              ]
+            },
+            {
+              "timeUnixNano": "1770000030000000000",
+              "observedTimeUnixNano": "1770000045000000000",
+              "eventName": "robot.mission.completed",
+              "traceId": "a1b2c3d4e5f60708123456789abcdef0",
+              "spanId": "23456789abcdef01",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "ros2-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "a4ed1219-458a-4842-85aa-e94920543001" } },
+                { "key": "robot.event.id", "value": { "stringValue": "completed-01" } },
+                { "key": "robot.mission.outcome", "value": { "stringValue": "failed" } },
+                { "key": "robot.mission.duration", "value": { "doubleValue": 24.5 } },
+                { "key": "robot.mission.cause_event.id", "value": { "stringValue": "fault-01" } }
+              ]
+            },
+            {
+              "timeUnixNano": "1770000050000000000",
+              "observedTimeUnixNano": "1770000050000000000",
+              "eventName": "robot.mission.completed",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "ros2-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "a4ed1219-458a-4842-85aa-e94920543002" } },
+                { "key": "robot.event.id", "value": { "stringValue": "completed-02" } },
+                { "key": "robot.mission.outcome", "value": { "stringValue": "succeeded" } },
+                { "key": "robot.mission.duration", "value": { "doubleValue": 12 } }
+              ]
+            },
+            {
+              "timeUnixNano": "1770000075000000000",
+              "observedTimeUnixNano": "1770000076000000000",
+              "eventName": "robot.mission.completed",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "ros2-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "a4ed1219-458a-4842-85aa-e94920543003" } },
+                { "key": "robot.event.id", "value": { "stringValue": "completed-03" } },
+                { "key": "robot.mission.outcome", "value": { "stringValue": "unknown" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "ros2-diagnostics-adapter" } }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {
+            "name": "robot-telemetry-example",
+            "version": "0.1.0"
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1770000028000000000",
+              "observedTimeUnixNano": "1770000028000000000",
+              "eventName": "robot.fault.raised",
+              "traceId": "a1b2c3d4e5f60708123456789abcdef0",
+              "spanId": "23456789abcdef02",
+              "attributes": [
+                { "key": "robot.fleet.id", "value": { "stringValue": "ros2-demo" } },
+                { "key": "robot.id", "value": { "stringValue": "amr-01" } },
+                { "key": "robot.mission.execution.id", "value": { "stringValue": "a4ed1219-458a-4842-85aa-e94920543001" } },
+                { "key": "robot.event.id", "value": { "stringValue": "fault-01" } },
+                { "key": "robot.component.name", "value": { "stringValue": "navigation" } },
+                { "key": "robot.fault.code", "value": { "stringValue": "path_blocked" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
